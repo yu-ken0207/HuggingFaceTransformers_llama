@@ -4,9 +4,17 @@
 
 [![Checks](https://github.com/yu-ken0207/HuggingFaceTransformers_llama/actions/workflows/check.yml/badge.svg)](https://github.com/yu-ken0207/HuggingFaceTransformers_llama/actions/workflows/check.yml)
 
-Serves Meta Llama 3.1 8B Instruct as a FastAPI service for robot task planning: `/generate` for chat-style generation and `/generate_with_function` for tool calling with a JSON schema (for example, breaking "put the book on the side table" into steps). A second service loads two LoRA adapters fine-tuned for task decomposition and sub-task planning; the adapters are included in this repo and were trained with [LlamaLoRAFinetuner](https://github.com/yu-ken0207/LlamaLoRAFinetuner).
+Serves Meta Llama 3.1 8B Instruct as a FastAPI service for robot task planning: `/generate` for chat-style generation and `/generate_with_function` for tool calling with a JSON schema (for example, breaking "put the book on the side table" into steps). A second service loads two LoRA adapters fine-tuned for task decomposition and sub-task planning; the adapters are on Hugging Face and were trained with [LlamaLoRAFinetuner](https://github.com/yu-ken0207/LlamaLoRAFinetuner).
 
-**Built with Llama**: the LoRA weights in the two `Llama-3.1-8B-Instruct-bnb-4bit_*` folders are fine-tuned from Meta Llama 3.1. See the license section at the bottom.
+| Adapter | Hugging Face | Before → after fine-tuning (ALFWorld `valid_unseen`) |
+|---|---|---|
+| Task decomposition | [Llama-3.1-8B-ALFWorld-TaskDecomposer-LoRA](https://huggingface.co/yu-ken0207/Llama-3.1-8B-ALFWorld-TaskDecomposer-LoRA) | ROUGE-L F1 0.207 → 0.528 |
+| Sub-task planning | [Llama-3.1-8B-ALFWorld-SubTaskPlanner-LoRA](https://huggingface.co/yu-ken0207/Llama-3.1-8B-ALFWorld-SubTaskPlanner-LoRA) | command match, ignoring instance numbers: 0.0% → 65.3% |
+
+"Before" is the same base model without the adapter. How these were measured, and their limits, are in [LlamaLoRAFinetuner's evaluation](https://github.com/yu-ken0207/LlamaLoRAFinetuner#evaluation-before-and-after-fine-tuning).
+
+
+**Built with Llama**: the two LoRA adapters on Hugging Face are fine-tuned from Meta Llama 3.1. See the license section at the bottom.
 
 The service has two endpoints:
 
@@ -56,7 +64,7 @@ Base Llama 3.1 (with tool calling). First set `model_id` in `llama_api_service_f
 uvicorn llama_api_service_function:app --host 0.0.0.0 --port 8000
 ```
 
-Or load the two LoRA adapters included in this repo (task decomposition and sub-task planning; needs `unsloth`):
+Or load the two LoRA adapters from Hugging Face (task decomposition and sub-task planning; needs `unsloth`; they are downloaded on first start):
 
 ```bash
 uvicorn llama_api_service_fintune:app --host 0.0.0.0 --port 8000
@@ -194,6 +202,6 @@ uvicorn llama_api_service_fintune:app --host 0.0.0.0 --port 8000
 ## License
 
 - Code: Apache-2.0, see [LICENSE](LICENSE).
-- LoRA weights and tokenizers in the `Llama-3.1-8B-Instruct-bnb-4bit_*` folders: derived from Meta Llama 3.1 and distributed under the [Llama 3.1 Community License](LICENSE-LLAMA-3.1). Use must follow the [Acceptable Use Policy](USE_POLICY-LLAMA-3.1.md); see also [NOTICE](NOTICE).
+- The two LoRA adapters on Hugging Face: derived from Meta Llama 3.1 and distributed under the [Llama 3.1 Community License](LICENSE-LLAMA-3.1). Use must follow the [Acceptable Use Policy](USE_POLICY-LLAMA-3.1.md); see also [NOTICE](NOTICE).
 
 Llama 3.1 is licensed under the Llama 3.1 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.

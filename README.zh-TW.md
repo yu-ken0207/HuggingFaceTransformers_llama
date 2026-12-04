@@ -4,9 +4,17 @@
 
 [![Checks](https://github.com/yu-ken0207/HuggingFaceTransformers_llama/actions/workflows/check.yml/badge.svg)](https://github.com/yu-ken0207/HuggingFaceTransformers_llama/actions/workflows/check.yml)
 
-**Built with Llama**：兩個 `Llama-3.1-8B-Instruct-bnb-4bit_*` 資料夾裡的 LoRA 權重由 Meta Llama 3.1 微調而來，授權見最下方。
+**Built with Llama**：放在 Hugging Face 的兩個 LoRA 權重由 Meta Llama 3.1 微調而來，授權見最下方。
 
-把 Meta Llama 3.1 8B Instruct 包成 FastAPI 服務，用來做機器人任務規劃：`/generate` 是一般的對話生成，`/generate_with_function` 讓呼叫端用 JSON schema 定義工具（例如把「把書放到邊桌上」拆成步驟）。另一個服務載入兩個 LoRA 權重，分別做任務拆解和子任務規劃，權重就附在這個 repo 裡，是用 [LlamaLoRAFinetuner](https://github.com/yu-ken0207/LlamaLoRAFinetuner) 訓練的。
+把 Meta Llama 3.1 8B Instruct 包成 FastAPI 服務，用來做機器人任務規劃：`/generate` 是一般的對話生成，`/generate_with_function` 讓呼叫端用 JSON schema 定義工具（例如把「把書放到邊桌上」拆成步驟）。另一個服務載入兩個 LoRA 權重，分別做任務拆解和子任務規劃，權重放在 Hugging Face，是用 [LlamaLoRAFinetuner](https://github.com/yu-ken0207/LlamaLoRAFinetuner) 訓練的。
+
+| 權重 | Hugging Face | 微調前 → 微調後（ALFWorld `valid_unseen`） |
+|---|---|---|
+| 任務拆解 | [Llama-3.1-8B-ALFWorld-TaskDecomposer-LoRA](https://huggingface.co/yu-ken0207/Llama-3.1-8B-ALFWorld-TaskDecomposer-LoRA) | ROUGE-L F1 0.207 → 0.528 |
+| 子任務規劃 | [Llama-3.1-8B-ALFWorld-SubTaskPlanner-LoRA](https://huggingface.co/yu-ken0207/Llama-3.1-8B-ALFWorld-SubTaskPlanner-LoRA) | 指令吻合（不比物件編號）0.0% → 65.3% |
+
+「微調前」是同一個底模不加 LoRA。怎麼量的、有哪些限制，見 [LlamaLoRAFinetuner 的評估](https://github.com/yu-ken0207/LlamaLoRAFinetuner/blob/main/README.zh-TW.md#評估微調前後比較)。
+
 
 - 一般的文字生成（`/generate`）
 - 每次請求自訂工具的生成（`/generate_with_function`）
@@ -54,7 +62,7 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 uvicorn llama_api_service_function:app --host 0.0.0.0 --port 8000
 ```
 
-或載入這個 repo 附的兩個 LoRA 權重（任務拆解、子任務規劃，另外需要 `unsloth`）：
+或從 Hugging Face 載入兩個 LoRA 權重（任務拆解、子任務規劃，另外需要 `unsloth`；第一次啟動時會自動下載）：
 
 ```bash
 uvicorn llama_api_service_fintune:app --host 0.0.0.0 --port 8000
@@ -193,6 +201,6 @@ uvicorn llama_api_service_fintune:app --host 0.0.0.0 --port 8000
 ## License
 
 - 程式碼：Apache-2.0，見 [LICENSE](LICENSE)。
-- `Llama-3.1-8B-Instruct-bnb-4bit_*` 資料夾裡的 LoRA 權重與 tokenizer：由 Meta Llama 3.1 衍生，依 [Llama 3.1 Community License](LICENSE-LLAMA-3.1) 散布，使用時要遵守 [Acceptable Use Policy](USE_POLICY-LLAMA-3.1.md)，另見 [NOTICE](NOTICE)。
+- 放在 Hugging Face 的兩個 LoRA 權重：由 Meta Llama 3.1 衍生，依 [Llama 3.1 Community License](LICENSE-LLAMA-3.1) 散布，使用時要遵守 [Acceptable Use Policy](USE_POLICY-LLAMA-3.1.md)，另見 [NOTICE](NOTICE)。
 
 Llama 3.1 is licensed under the Llama 3.1 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.

@@ -4,9 +4,9 @@ Copyright 2024-2025 yu-ken0207
 The source code in this repository is licensed under the Apache License,
 Version 2.0 (see LICENSE).
 
-The LoRA adapter weights and tokenizer files in the folders
-Llama-3.1-8B-Instruct-bnb-4bit_TaskDecomposer and
-Llama-3.1-8B-Instruct-bnb-4bit_SubTaskPlanner are derived from Meta Llama 3.1
+The LoRA adapters used by llama_api_service_fintune.py (published on Hugging
+Face as yu-ken0207/Llama-3.1-8B-ALFWorld-TaskDecomposer-LoRA and
+yu-ken0207/Llama-3.1-8B-ALFWorld-SubTaskPlanner-LoRA) are derived from Meta Llama 3.1
 and are distributed under the Llama 3.1 Community License (see
 LICENSE-LLAMA-3.1) and its Acceptable Use Policy (see USE_POLICY-LLAMA-3.1.md).
 

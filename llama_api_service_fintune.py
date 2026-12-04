@@ -16,7 +16,7 @@ torch.cuda.empty_cache()
 
 #------------------------------------------------------------------------------------------------------------
 # SubTaskPlanner模型
-model_TaskDecomposer = "Llama-3.1-8B-Instruct-bnb-4bit_TaskDecomposer"
+model_TaskDecomposer = "yu-ken0207/Llama-3.1-8B-ALFWorld-TaskDecomposer-LoRA"
 model_TaskDecomposer, tokenizer_TaskDecomposer = FastLanguageModel.from_pretrained(
         model_name=model_TaskDecomposer,
         max_seq_length=512,  # 設定最大序列長度
@@ -27,7 +27,7 @@ model_TaskDecomposer, tokenizer_TaskDecomposer = FastLanguageModel.from_pretrain
 FastLanguageModel.for_inference(model_TaskDecomposer)
 
 # SubTaskPlanner模型
-model_id = "Llama-3.1-8B-Instruct-bnb-4bit_SubTaskPlanner"
+model_id = "yu-ken0207/Llama-3.1-8B-ALFWorld-SubTaskPlanner-LoRA"
 model_SubTaskPlanner, tokenizer_SubTaskPlanner = FastLanguageModel.from_pretrained(
         model_name=model_id,
         max_seq_length=512,  # 設定最大序列長度
