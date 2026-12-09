@@ -2,16 +2,16 @@
 
 **English** | [繁體中文](README.zh-TW.md)
 
-[![Checks](https://github.com/yu-ken0207/HuggingFaceTransformers_llama/actions/workflows/check.yml/badge.svg)](https://github.com/yu-ken0207/HuggingFaceTransformers_llama/actions/workflows/check.yml)
+[![Checks](https://github.com/yu-ken0207/llama-task-planner-api/actions/workflows/check.yml/badge.svg)](https://github.com/yu-ken0207/llama-task-planner-api/actions/workflows/check.yml)
 
-Serves Meta Llama 3.1 8B Instruct as a FastAPI service for robot task planning: `/generate` for chat-style generation and `/generate_with_function` for tool calling with a JSON schema (for example, breaking "put the book on the side table" into steps). A second service loads two LoRA adapters fine-tuned for task decomposition and sub-task planning; the adapters are on Hugging Face and were trained with [LlamaLoRAFinetuner](https://github.com/yu-ken0207/LlamaLoRAFinetuner).
+Serves Meta Llama 3.1 8B Instruct as a FastAPI service for robot task planning: `/generate` for chat-style generation and `/generate_with_function` for tool calling with a JSON schema (for example, breaking "put the book on the side table" into steps). A second service loads two LoRA adapters fine-tuned for task decomposition and sub-task planning; the adapters are on Hugging Face and were trained with [llama-lora-finetuner](https://github.com/yu-ken0207/llama-lora-finetuner).
 
 | Adapter | Hugging Face | ALFWorld `valid_unseen`: base with training prompt / prompted base / LoRA |
 |---|---|---|
 | Task decomposition | [Llama-3.1-8B-ALFWorld-TaskDecomposer-LoRA](https://huggingface.co/yu-ken0207/Llama-3.1-8B-ALFWorld-TaskDecomposer-LoRA) | ROUGE-L F1 0.207 / 0.421 / **0.528** |
 | Sub-task planning | [Llama-3.1-8B-ALFWorld-SubTaskPlanner-LoRA](https://huggingface.co/yu-ken0207/Llama-3.1-8B-ALFWorld-SubTaskPlanner-LoRA) | command match, ignoring instance numbers: 0.0% / 57.0% / **65.3%** |
 
-"Prompted base" is the same base model given the answer format and worked examples. How these were measured, and their limits, are in [LlamaLoRAFinetuner's results](https://github.com/yu-ken0207/LlamaLoRAFinetuner#results).
+"Prompted base" is the same base model given the answer format and worked examples. How these were measured, and their limits, are in [llama-lora-finetuner's results](https://github.com/yu-ken0207/llama-lora-finetuner#scores-per-step-for-the-first-three-agents).
 
 
 **Built with Llama**: the two LoRA adapters on Hugging Face are fine-tuned from Meta Llama 3.1. See the license section at the bottom.
