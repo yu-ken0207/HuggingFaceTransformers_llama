@@ -4,6 +4,8 @@ torch==2.14.1
 # torch 的安裝來源會帶舊版 setuptools，有已知漏洞
 setuptools>=84.1.0
 transformers==5.17.0
+# 互動式服務（llama_api_service_interactive.py）用來載入 LoRA 權重
+peft==0.21.2
 accelerate==1.15.0
 bitsandbytes==0.50.2
 fastapi==0.162.0
