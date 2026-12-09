@@ -204,6 +204,8 @@ curl -s http://127.0.0.1:8000/health
 
 2026 年 12 月兩種都實測過：Linux ARM64 加 NVIDIA GB10（驅動 580.159），以及 Linux x86_64 加 NVIDIA RTX PRO 6000 Blackwell（驅動 580.196）。兩台上，上面三個 README 範例的輸出都跟寫的一樣；`play_alfworld.py` 有給和沒給可用指令，都在 11 條指令內做完鹽罐那場。
 
+想用同樣方法檢查自己裝好的服務，在服務開著時執行 `python check_readme_examples.py`。它會送出 README 的每個範例，並列出輸出是否一樣。
+
 ### 用 pip
 
 - Python 3.11 以上（實測 3.12），以及支援 CUDA 的顯示卡。

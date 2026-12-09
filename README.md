@@ -204,6 +204,8 @@ The adapters are downloaded on first start and kept in the `hf-cache` volume. St
 
 Tested in December 2026 on both: Linux ARM64 with an NVIDIA GB10 (driver 580.159) and Linux x86_64 with an NVIDIA RTX PRO 6000 Blackwell (driver 580.196). On each, all three README examples above returned the output shown, and `play_alfworld.py` finished the salt shaker game in 11 commands with and without the command list.
 
+To check your own setup the same way, run `python check_readme_examples.py` while the service is up. It sends each README example and prints whether the output matches.
+
 ### With pip
 
 - Python 3.11+ (tested with 3.12) and a CUDA-capable GPU.
