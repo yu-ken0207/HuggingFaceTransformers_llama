@@ -8,7 +8,7 @@ FastAPI services for household-robot task planning with Llama 3.1 8B Instruct. T
 
 ![A terminal running play_alfworld.py against the LoRA service. Task: place the salt shaker in the cabinet beside the fridge. /plan returns four steps; /next_command then checks the toaster, four stove burners, the sink and two shelves, finds the salt shaker on shelf 2, takes it and moves it to cabinet 1. Task finished after 11 commands.](docs/play-alfworld.gif)
 
-A real run of [`play_alfworld.py`](play_alfworld.py), recorded with its real timing on one NVIDIA Blackwell GPU. The plan says the salt shaker is on the counter; it isn't, so the agent searches until it finds it.
+A real run of [`play_alfworld.py`](play_alfworld.py), recorded with its real timing on one NVIDIA Blackwell GPU ([how](docs/make_demo_gif.py)). The plan says the salt shaker is on the counter; it isn't, so the agent searches until it finds it.
 
 **Built with Llama**: the LoRA adapters on Hugging Face are fine-tuned from Meta Llama 3.1. See the license section at the bottom.
 

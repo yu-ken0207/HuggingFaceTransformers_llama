@@ -8,7 +8,7 @@
 
 ![終端機執行 play_alfworld.py 連到 LoRA 服務。任務：把鹽罐放進冰箱旁的櫃子。/plan 回傳四個步驟；接著 /next_command 依序看了烤麵包機、四個爐子、水槽和兩個架子，在 shelf 2 找到鹽罐，拿起來放進 cabinet 1。11 條指令做完任務。](docs/play-alfworld.gif)
 
-這是 [`play_alfworld.py`](play_alfworld.py) 真的跑一次的畫面，照實際速度錄製，用一張 NVIDIA Blackwell 顯示卡。計畫說鹽罐在流理台上，實際上不在，所以 Agent 一路找，直到找到為止。
+這是 [`play_alfworld.py`](play_alfworld.py) 真的跑一次的畫面，照實際速度錄製，用一張 NVIDIA Blackwell 顯示卡（[製作方法](docs/make_demo_gif.py)）。計畫說鹽罐在流理台上，實際上不在，所以 Agent 一路找，直到找到為止。
 
 **Built with Llama**：放在 Hugging Face 的 LoRA 權重由 Meta Llama 3.1 微調而來，授權見最下方。
 
