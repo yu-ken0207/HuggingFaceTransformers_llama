@@ -1,0 +1,19 @@
+# docker compose up --build
+# The adapters are downloaded from Hugging Face on first start and kept in the hf-cache volume.
+services:
+  lora:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"   # this computer only: the service has no authentication
+    volumes:
+      - hf-cache:/cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  hf-cache:

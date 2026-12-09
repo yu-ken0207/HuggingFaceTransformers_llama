@@ -1,0 +1,6 @@
+.git
+.github
+__pycache__
+docs
+*.md
+!USE_POLICY-LLAMA-3.1.md

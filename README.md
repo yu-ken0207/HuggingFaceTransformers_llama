@@ -14,7 +14,7 @@ A real run of [`play_alfworld.py`](play_alfworld.py), recorded with its real tim
 
 | Service | Start with | What it does |
 |---|---|---|
-| Fine-tuned agents | `uvicorn llama_api_service_lora:app` | `/plan`, `/step_command`, `/next_command` with the four LoRA adapters |
+| Fine-tuned agents | `docker compose up --build` or `uvicorn llama_api_service_lora:app` | `/plan`, `/step_command`, `/next_command` with the four LoRA adapters |
 | Base model with tools | `uvicorn llama_api_service_function:app` | `/generate` and `/generate_with_function` (tools defined per request) |
 
 ## Fine-tuned agents
@@ -189,6 +189,23 @@ It was tested with Llama 3.2 1B Instruct instead of 8B, in both float32 and 8-bi
 
 ## Install
 
+### With Docker
+
+Needs an NVIDIA driver for CUDA 13.0 (580 or later) and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). This builds the LoRA service and starts it on `127.0.0.1:8000`:
+
+```bash
+git clone https://github.com/yu-ken0207/llama-task-planner-api.git
+cd llama-task-planner-api
+docker compose up --build -d
+curl -s http://127.0.0.1:8000/health
+```
+
+The adapters are downloaded on first start and kept in the `hf-cache` volume. Stop it with `docker compose down`. The image is about 6 GB on ARM64 and 10 GB on x86_64.
+
+Tested in December 2026 on both: Linux ARM64 with an NVIDIA GB10 (driver 580.159) and Linux x86_64 with an NVIDIA RTX PRO 6000 Blackwell (driver 580.196). On each, all three README examples above returned the output shown, and `play_alfworld.py` finished the salt shaker game in 11 commands with and without the command list.
+
+### With pip
+
 - Python 3.11+ (tested with 3.12) and a CUDA-capable GPU.
 - Install torch for your GPU's CUDA version first (commands for other versions are on the [PyTorch website](https://pytorch.org/get-started/locally/)), then the other packages. `environment.yml` only creates the Python environment.
 
@@ -199,7 +216,7 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # less memory fragment
 uvicorn llama_api_service_lora:app --host 127.0.0.1 --port 8000
 ```
 
-The adapters are downloaded from Hugging Face on first start. `requirements.txt` lists the versions tested in November and December 2026. On x86, use the torch install command for your CUDA version; this was not tested on real hardware, but GitHub Actions checks that the dependency versions resolve on x86 with Python 3.11 and 3.12.
+The adapters are downloaded from Hugging Face on first start. `requirements.txt` lists the versions tested in November and December 2026; the Docker image installs the same versions with the same commands. For another CUDA version, use the matching torch install command. GitHub Actions also checks that the dependency versions resolve with Python 3.11 and 3.12.
 
 ## License
 

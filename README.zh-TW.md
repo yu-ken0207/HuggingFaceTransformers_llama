@@ -14,7 +14,7 @@
 
 | 服務 | 啟動方式 | 功能 |
 |---|---|---|
-| 微調過的 Agent | `uvicorn llama_api_service_lora:app` | `/plan`、`/step_command`、`/next_command`，用四個 LoRA 權重 |
+| 微調過的 Agent | `docker compose up --build` 或 `uvicorn llama_api_service_lora:app` | `/plan`、`/step_command`、`/next_command`，用四個 LoRA 權重 |
 | 底模加工具 | `uvicorn llama_api_service_function:app` | `/generate` 和 `/generate_with_function`（每次請求自訂工具） |
 
 ## 微調過的 Agent
@@ -189,6 +189,23 @@ python play_alfworld.py --task "salt shaker in the cabinet" --no-list   # 讓模
 
 ## 安裝
 
+### 用 Docker
+
+需要支援 CUDA 13.0 的 NVIDIA 驅動（580 以上）和 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)。下面的指令會建好 LoRA 服務，開在 `127.0.0.1:8000`：
+
+```bash
+git clone https://github.com/yu-ken0207/llama-task-planner-api.git
+cd llama-task-planner-api
+docker compose up --build -d
+curl -s http://127.0.0.1:8000/health
+```
+
+第一次啟動時會下載權重，存在 `hf-cache` 這個 volume 裡。用 `docker compose down` 停止。映像檔在 ARM64 約 6 GB、x86_64 約 10 GB。
+
+2026 年 12 月兩種都實測過：Linux ARM64 加 NVIDIA GB10（驅動 580.159），以及 Linux x86_64 加 NVIDIA RTX PRO 6000 Blackwell（驅動 580.196）。兩台上，上面三個 README 範例的輸出都跟寫的一樣；`play_alfworld.py` 有給和沒給可用指令，都在 11 條指令內做完鹽罐那場。
+
+### 用 pip
+
 - Python 3.11 以上（實測 3.12），以及支援 CUDA 的顯示卡。
 - 先依顯示卡的 CUDA 版本裝 torch（其他版本的指令在 [PyTorch 官網](https://pytorch.org/get-started/locally/)），再裝其他套件。`environment.yml` 只負責建立 Python 環境。
 
@@ -199,7 +216,7 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # 減少記憶體碎�
 uvicorn llama_api_service_lora:app --host 127.0.0.1 --port 8000
 ```
 
-第一次啟動時會從 Hugging Face 下載權重。`requirements.txt` 是 2026 年 11～12 月實測過的版本。x86 電腦換成自己 CUDA 版本的 torch 安裝指令即可，但沒有實機測過；GitHub 自動檢查會確認套件版本在 x86、Python 3.11 和 3.12 都裝得起來。
+第一次啟動時會從 Hugging Face 下載權重。`requirements.txt` 是 2026 年 11～12 月實測過的版本，Docker 映像檔也是用同樣的指令裝同樣的版本。其他 CUDA 版本換成對應的 torch 安裝指令即可。GitHub 自動檢查也會確認套件版本在 Python 3.11 和 3.12 都裝得起來。
 
 ## License
 
