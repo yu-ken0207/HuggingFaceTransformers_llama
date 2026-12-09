@@ -1,7 +1,8 @@
-"""Task planning that reads the environment: TaskDecomposer + InteractivePlanner as a FastAPI service.
+"""The fine-tuned task-planning agents as a FastAPI service.
 
-One 4-bit Llama 3.1 8B base model with three LoRA adapters from Hugging Face:
+One 4-bit Llama 3.1 8B base model with four LoRA adapters from Hugging Face:
 - TaskDecomposer: a household task -> a list of high-level steps (POST /plan);
+- SubTaskPlanner: one step -> one ALFWorld command, without seeing the environment (POST /step_command);
 - InteractivePlanner: picks the next command from the commands the environment accepts now;
 - InteractivePlanner-NoList: writes the next command itself, for environments that don't list them.
 POST /next_command uses InteractivePlanner when the request has `commands`, and the no-list one when it doesn't.
@@ -10,7 +11,7 @@ The prompts match the training template in llama-lora-finetuner character for ch
 indentation, the prompt ends with 7 spaces), with greedy decoding, as in its evaluation.
 
 Run:
-    uvicorn llama_api_service_interactive:app --host 127.0.0.1 --port 8000
+    uvicorn llama_api_service_lora:app --host 127.0.0.1 --port 8000
 """
 import ast
 import re
@@ -25,11 +26,13 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 BASE_MODEL = "unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit"
 ADAPTERS = {
     "decomposer": "yu-ken0207/Llama-3.1-8B-ALFWorld-TaskDecomposer-LoRA",
+    "subtask": "yu-ken0207/Llama-3.1-8B-ALFWorld-SubTaskPlanner-LoRA",
     "planner": "yu-ken0207/Llama-3.1-8B-ALFWorld-InteractivePlanner-LoRA",
     "planner_nolist": "yu-ken0207/Llama-3.1-8B-ALFWorld-InteractivePlanner-NoList-LoRA",
 }
 INSTRUCTIONS = {
     "decomposer": "以下是一個總體任務描述和其對應的高階步驟。請學習總體任務與高階步驟的關係，並根據高階步驟生成總體任務描述。",
+    "subtask": "你是一個室內導航助手。請根據子任務描述（subTask_descs），決定下一步需要執行的動作（action）",
     "planner": "你是居家機器人的執行助手。請根據任務、計畫、房間、最近的指令和遊戲回應，從可用的指令中選出下一條要執行的指令（action）",
     "planner_nolist": "你是居家機器人的執行助手。請根據任務、計畫、房間、最近的指令和遊戲回應，寫出下一條要執行的指令（action）",
 }
@@ -39,12 +42,12 @@ IND = " " * 8
 tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
 model = AutoModelForCausalLM.from_pretrained(BASE_MODEL, device_map="cuda", dtype=torch.bfloat16)
 model = PeftModel.from_pretrained(model, ADAPTERS["decomposer"], adapter_name="decomposer")
-for name in ("planner", "planner_nolist"):
+for name in ("subtask", "planner", "planner_nolist"):
     model.load_adapter(ADAPTERS[name], adapter_name=name)
 model.eval()
 lock = threading.Lock()  # one request at a time: the active adapter is shared state
 
-app = FastAPI(title="Llama task planner: interactive")
+app = FastAPI(title="Llama task planner (LoRA)")
 
 
 def prompt(adapter, input_text):
@@ -74,6 +77,12 @@ def format_input(task, plan, room, history, commands):
     return "\n".join(lines)
 
 
+def first_command(text):
+    """The first non-empty line, cleaned as in llama-lora-finetuner's evaluation."""
+    first = next((l.strip() for l in text.splitlines() if l.strip()), "")
+    return re.sub(r"^(class|command)\s*:\s*", "", first, flags=re.I).strip("`'\"").rstrip(".").strip()
+
+
 def parse_steps(text):
     m = re.search(r"\[.*\]", text, re.S)
     if m:
@@ -98,6 +107,21 @@ class PlanResponse(BaseModel):
 def plan(request: PlanRequest):
     """Break a household task into high-level steps (TaskDecomposer)."""
     return PlanResponse(steps=parse_steps(generate("decomposer", request.task, 384)))
+
+
+class StepCommandRequest(BaseModel):
+    step: str = Field(examples=["Pick up the salt shaker from the counter."])
+
+
+class StepCommandResponse(BaseModel):
+    command: str
+
+
+@app.post("/step_command", response_model=StepCommandResponse)
+def step_command(request: StepCommandRequest):
+    """One step description -> one ALFWorld command (SubTaskPlanner). It doesn't see the environment, so object
+    and receptacle numbers are guesses; use /next_command to act in an environment."""
+    return StepCommandResponse(command=first_command(generate("subtask", request.step, 32)))
 
 
 class Step(BaseModel):
@@ -144,8 +168,7 @@ def next_command(request: NextCommandRequest):
     adapter = "planner" if request.commands is not None else "planner_nolist"
     text = generate(adapter, format_input(request.task, request.plan, request.room, request.history,
                                           request.commands), 32)
-    first = next((l.strip() for l in text.splitlines() if l.strip()), "")
-    command = re.sub(r"^(class|command)\s*:\s*", "", first, flags=re.I).strip("`'\"").rstrip(".").strip().lower()
+    command = first_command(text).lower()
     in_commands = command in request.commands if request.commands is not None else None
     return NextCommandResponse(command=command, adapter=ADAPTERS[adapter], in_commands=in_commands)
 
